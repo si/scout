@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, Music, ExternalLink, CheckCircle, AlertCircle, Loader } from 'lucide-react'
+import { X, Music, ExternalLink, CheckCircle, AlertCircle } from 'lucide-react'
 import { api } from '../hooks/useTracks'
 
 export default function SpotifyExport({ playlist, onClose }) {
