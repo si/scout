@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -102,7 +102,11 @@ function SortableTrackRow({ track, onPlay, onRemove, isPlaying }) {
   )
 }
 
-export default function PlaylistBuilder({ currentTrack, onTrackPlay, isCollapsed, onToggleCollapse, onPlaylistSelect }) {
+export default function PlaylistBuilder({ currentTrack, isPlaying, onTrackPlay, onPlayTrack, onPlayAll, onPlaylistSelect }) {
+  // Support both onTrackPlay and onPlayTrack prop names
+  const playTrack = onPlayTrack || onTrackPlay
+  const [isCollapsed, setIsCollapsed] = useState(false)
+  const onToggleCollapse = () => setIsCollapsed((v) => !v)
   const queryClient = useQueryClient()
   const { data: playlists = [], isLoading: playlistsLoading } = usePlaylists()
 
@@ -215,7 +219,9 @@ export default function PlaylistBuilder({ currentTrack, onTrackPlay, isCollapsed
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {
-      onTrackPlay(tracks[0], tracks)
+      const first = tracks.find((t) => t.preview_url) || tracks[0]
+      playTrack?.(first, tracks)
+      onPlayAll?.(tracks)
     }
   }
 
@@ -498,9 +504,9 @@ export default function PlaylistBuilder({ currentTrack, onTrackPlay, isCollapsed
                 <SortableTrackRow
                   key={track.id}
                   track={track}
-                  onPlay={(t) => onTrackPlay(t, tracks)}
+                  onPlay={(t) => playTrack?.(t, tracks)}
                   onRemove={handleRemoveTrack}
-                  isPlaying={currentTrack?.id === track.id}
+                  isPlaying={currentTrack?.id === track.id && isPlaying}
                 />
               ))}
             </SortableContext>
